@@ -1,6 +1,6 @@
 // Checagem das funções puras do front. Rodar: node frontend/test_app.js
 const assert = require('assert');
-const { interpretarEdital, iniciais, linkSeguro } = require('./app.js');
+const { interpretarEdital, iniciais, linkSeguro, emCaixaAlta } = require('./app.js');
 
 const HOJE = new Date(2026, 8, 16); // 16/09/2026
 
@@ -37,4 +37,8 @@ assert.strictEqual(iniciais(''), '?');
 assert.strictEqual(linkSeguro('javascript:alert(1)'), null, 'link de script não passa');
 assert.ok(linkSeguro('https://ufpa.br/edital'));
 
-console.log('OK: etiqueta de instituição, prazo com urgência, iniciais e link seguro.');
+assert.ok(emCaixaAlta('EDITAL Nº 36/2026 - PROCEDIMENTO DE INSCRIÇÕES'), 'título em maiúsculas vira versalete');
+assert.ok(!emCaixaAlta('Mestrado em Ciência da Computação - PPGCC'), 'título normal com sigla fica como está');
+assert.ok(!emCaixaAlta('UFPA'), 'sigla curta não conta');
+
+console.log('OK: versalete para caixa alta, etiqueta de instituição, prazo com urgência, iniciais e link seguro.');

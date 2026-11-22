@@ -22,6 +22,7 @@ services:
       - EMAIL_ADDRESS=${EMAIL_ADDRESS}
       - EMAIL_PASSWORD=${EMAIL_PASSWORD}
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-*}
+      - APP_URL=${APP_URL:-}
     restart: unless-stopped
 
   worker:

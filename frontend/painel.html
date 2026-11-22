@@ -2,247 +2,313 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel - PósEmFoco</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d7a6f'/%3E%3Ctext x='16' y='23' font-family='Segoe UI,sans-serif' font-size='19' font-weight='700' fill='white' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Seus editais · PósEmFoco</title>
+    <meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#15130f" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231c1a15'/%3E%3Ctext x='14' y='24' font-family='Georgia,serif' font-size='22' font-weight='700' fill='%23f4efe4' text-anchor='middle'%3EP%3C/text%3E%3Ccircle cx='25' cy='22' r='3' fill='%23e0633a'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&family=Literata:ital,opsz,wght@0,7..72,500..700;1,7..72,500&display=swap">
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<a class="pular" href="#editais">Pular para os editais</a>
 
 <header class="topo">
-    <span class="logo"><span class="selo">P</span> PósEmFoco</span>
-    <div class="topo-usuario">
-        <span class="inicial" id="inicial" aria-hidden="true"></span>
-        <span class="nome" id="nomeUsuario"></span>
-        <button class="fantasma" onclick="sair()">Sair</button>
-    </div>
+    <p class="nome-marca"><a href="painel.html">PósEm<i>Foco</i></a></p>
+    <nav aria-label="Conta">
+        <span class="quem" id="quem"></span>
+        <button type="button" id="btnSair">Sair</button>
+    </nav>
 </header>
 
-<main class="conteudo">
+<div class="painel">
+    <main class="principal-painel" id="editais" tabindex="-1">
+        <h1 id="saudacao">Seus editais</h1>
+        <p class="resumo" id="resumo">Carregando…</p>
 
-    <section class="saudacao">
-        <h1 id="saudacao">Olá</h1>
-        <p id="resumoGeral">Carregando seus editais...</p>
-    </section>
-
-    <section class="bloco">
-        <div class="bloco-cabecalho">
-            <h2>Seus interesses</h2>
-            <span class="dica" id="contadorInteresses"></span>
+        <div class="abas" role="tablist" aria-label="Quais editais mostrar">
+            <button type="button" role="tab" id="abaMeus" aria-selected="true" aria-controls="painelLista">
+                Para você <span class="contagem" id="contaMeus">–</span>
+            </button>
+            <button type="button" role="tab" id="abaTodos" aria-selected="false" aria-controls="painelLista" tabindex="-1">
+                Todos <span class="contagem" id="contaTodos">–</span>
+            </button>
         </div>
-        <p class="dica">O robô avisa por e-mail quando um edital novo bate com uma dessas palavras.</p>
 
-        <div class="chips" id="chips"></div>
-
-        <form class="linha" id="formInteresse">
-            <input type="text" id="novoInteresse" placeholder="Ex: ensino de matemática" maxlength="100" aria-label="Nova palavra-chave">
-            <button type="submit" class="secundario">Adicionar</button>
-            <button type="button" id="btnSalvar" onclick="salvarInteresses()">Salvar</button>
-        </form>
-    </section>
-
-    <div class="barra">
-        <div class="abas" role="tablist">
-            <button id="abaMeus" class="ativa" role="tab" onclick="trocarAba('meus')">Meus editais</button>
-            <button id="abaTodos" role="tab" onclick="trocarAba('todos')">Todos</button>
+        <div id="painelLista" role="tabpanel" aria-labelledby="abaMeus">
+            <div class="ferramentas">
+                <div class="campo">
+                    <label for="filtro">Filtrar por título ou instituição</label>
+                    <input type="search" id="filtro" autocomplete="off" placeholder="Ex.: UFPA, mestrado, saúde">
+                </div>
+                <button type="button" id="btnBuscar">Buscar editais agora</button>
+                <div id="avisoBusca"></div>
+            </div>
+            <p class="so-leitor" id="anuncioLista" aria-live="polite"></p>
+            <div id="area">
+                <ul class="esqueleto" aria-hidden="true">
+                    <li><span></span><span></span><span></span></li>
+                    <li><span></span><span></span><span></span></li>
+                    <li><span></span><span></span><span></span></li>
+                </ul>
+            </div>
         </div>
-        <button id="btnBuscar" class="secundario" onclick="buscarAgora()">Buscar agora</button>
-    </div>
+    </main>
 
-    <div id="area" aria-live="polite">
-        <div class="esqueleto"><div></div><div></div><div></div></div>
-    </div>
+    <aside class="lateral" aria-labelledby="tituloInteresses">
+        <h2 id="tituloInteresses">Suas palavras-chave</h2>
+        <p class="dica">Avisamos por e-mail quando sai um edital com uma delas no título. As mudanças são salvas na hora.</p>
 
-</main>
+        <div class="editor-interesses" id="editorInteresses">
+            <label for="novaPalavra" class="so-leitor">Nova palavra-chave</label>
+            <div class="adicionar">
+                <input type="text" id="novaPalavra" maxlength="100" autocomplete="off"
+                       placeholder="Ex.: enfermagem" aria-describedby="palavra-dica">
+                <button type="button">Adicionar</button>
+            </div>
+            <span class="dica so-leitor" id="palavra-dica">Tecle Enter para adicionar. Separe várias por vírgula.</span>
+            <ul class="etiquetas" aria-label="Palavras-chave salvas"></ul>
+            <div class="sugestoes">
+                <p id="sugestoes-titulo">Sugestões:</p>
+                <ul aria-labelledby="sugestoes-titulo"></ul>
+            </div>
+            <p class="so-leitor anuncio" aria-live="polite"></p>
+        </div>
+        <div class="estado-salvo" id="estadoSalvo" role="status"></div>
+
+        <dl class="conta">
+            <dt>Avisos enviados para</dt>
+            <dd id="contaEmail"></dd>
+        </dl>
+    </aside>
+</div>
 
 <script src="app.js"></script>
 <script>
-    exigirSessao();
+    if (exigirSessao()) iniciarPainel();
 
-    document.getElementById('nomeUsuario').textContent = sessao.usuario.nome;
-    document.getElementById('inicial').textContent = iniciais(sessao.usuario.nome);
-    document.getElementById('saudacao').textContent = `Olá, ${sessao.usuario.nome.split(' ')[0]}`;
+    function iniciarPainel() {
+    const POR_PAGINA = 30;
+    const usuario = sessao.usuario;
+    const estado = { aba: 'meus', meus: null, todos: null, filtro: '', visiveis: POR_PAGINA };
 
-    let interesses = [];
-    let abaAtual = 'meus';
+    document.getElementById('quem').textContent = usuario.nome;
+    document.getElementById('contaEmail').textContent = usuario.email;
+    document.getElementById('saudacao').textContent = `Olá, ${usuario.nome.split(' ')[0]}`;
+    document.getElementById('btnSair').addEventListener('click', sair);
 
-    function desenharChips() {
-        const container = document.getElementById('chips');
-        const contador = document.getElementById('contadorInteresses');
-        container.textContent = '';
-        contador.textContent = interesses.length ? `${interesses.length} palavra${interesses.length > 1 ? 's' : ''}` : '';
-
-        if (!interesses.length) {
-            const vazio = document.createElement('span');
-            vazio.className = 'dica';
-            vazio.textContent = 'Nenhuma palavra-chave ainda — adicione ao menos uma.';
-            container.appendChild(vazio);
-            return;
-        }
-
-        interesses.forEach((palavra, indice) => {
-            const chip = document.createElement('span');
-            chip.className = 'chip';
-            chip.textContent = palavra;
-
-            const remover = document.createElement('button');
-            remover.type = 'button';
-            remover.textContent = '×';
-            remover.setAttribute('aria-label', `Remover ${palavra}`);
-            remover.onclick = () => { interesses.splice(indice, 1); desenharChips(); };
-
-            chip.appendChild(remover);
-            container.appendChild(chip);
-        });
+    if (new URLSearchParams(location.search).has('bemvindo')) {
+        history.replaceState(null, '', location.pathname);
+        mostrarAviso(document.getElementById('avisoBusca'), 'sucesso', 'Conta criada.',
+            'A partir de agora, os editais que combinarem com suas palavras-chave chegam no seu e-mail.');
     }
 
-    document.getElementById('formInteresse').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const campo = document.getElementById('novoInteresse');
-        const palavra = campo.value.trim();
-        if (!palavra) return;
+    // ---------- Palavras-chave: salva a cada mudança, com desfazer ----------
 
-        if (interesses.some(i => i.toLowerCase() === palavra.toLowerCase())) {
-            toast('Essa palavra já está na lista.', 'erro');
-            return;
-        }
+    const estadoSalvo = document.getElementById('estadoSalvo');
+    let salvando = Promise.resolve();
 
-        interesses.push(palavra);
-        campo.value = '';
-        desenharChips();
-        campo.focus();
+    const editor = criarEditorInteresses(document.getElementById('editorInteresses'), {
+        aoMudar: (lista, mudanca) => {
+            salvando = salvando.then(() => salvar(lista, mudanca));
+        },
     });
 
-    function salvarInteresses() {
-        comBotao(document.getElementById('btnSalvar'), 'Salvando...', async () => {
-            interesses = await api('/me/interesses', {
-                method: 'PUT',
-                body: JSON.stringify({ interesses })
-            });
-            desenharChips();
-            toast('Interesses salvos.');
-            if (abaAtual === 'meus') carregarEditais();
-        });
-    }
-
-    function buscarAgora() {
-        comBotao(document.getElementById('btnBuscar'), 'Buscando...', async () => {
-            const resposta = await api('/scraper/rodar', { method: 'POST' });
-            toast(resposta.mensagem);
-        });
-    }
-
-    function trocarAba(aba) {
-        abaAtual = aba;
-        document.getElementById('abaMeus').classList.toggle('ativa', aba === 'meus');
-        document.getElementById('abaTodos').classList.toggle('ativa', aba === 'todos');
-        carregarEditais();
-    }
-
-    function montarCartao(edital) {
-        const dados = interpretarEdital(edital);
-        const item = document.createElement('li');
-
-        if (dados.instituicao || dados.prazo) {
-            const meta = document.createElement('div');
-            meta.className = 'meta';
-
-            if (dados.instituicao) {
-                const selo = document.createElement('span');
-                selo.className = 'etiqueta';
-                selo.textContent = dados.instituicao;
-                meta.appendChild(selo);
-            }
-            if (dados.prazo) {
-                const prazo = document.createElement('span');
-                prazo.className = `etiqueta prazo${dados.prazo.urge ? ' urge' : ''}`;
-                prazo.textContent = dados.prazo.rotulo;
-                meta.appendChild(prazo);
-            }
-            item.appendChild(meta);
+    async function salvar(lista, mudanca) {
+        estadoSalvo.className = 'estado-salvo';
+        estadoSalvo.textContent = 'Salvando…';
+        try {
+            await api('/me/interesses', { method: 'PUT', body: JSON.stringify({ interesses: lista }) });
+        } catch (erro) {
+            estadoSalvo.className = 'estado-salvo erro';
+            estadoSalvo.textContent = `Não foi possível salvar. ${erro.message}`;
+            return;
         }
+        const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        estadoSalvo.textContent = '';
+        if (mudanca.tipo === 'removeu') {
+            const [palavra] = mudanca.palavras;
+            estadoSalvo.append(`“${palavra}” removida. `, el('button', {
+                type: 'button', class: 'texto',
+                onclick: () => editor.restaurar(palavra, mudanca.indice),
+            }, 'Desfazer'));
+        } else {
+            estadoSalvo.textContent = `Salvo às ${hora}.`;
+        }
+        estado.meus = null; // a lista "Para você" depende das palavras-chave
+        carregar();
+    }
 
+    // ---------- Abas (setas do teclado trocam, como no padrão ARIA) ----------
+
+    const abas = [document.getElementById('abaMeus'), document.getElementById('abaTodos')];
+    function trocarAba(aba, focar = false) {
+        estado.aba = aba;
+        estado.visiveis = POR_PAGINA;
+        abas.forEach(b => {
+            const ativa = (b.id === 'abaMeus') === (aba === 'meus');
+            b.setAttribute('aria-selected', String(ativa));
+            b.tabIndex = ativa ? 0 : -1;
+            if (ativa && focar) b.focus();
+        });
+        document.getElementById('painelLista').setAttribute('aria-labelledby', aba === 'meus' ? 'abaMeus' : 'abaTodos');
+        carregar();
+    }
+    abas.forEach((b, i) => {
+        b.addEventListener('click', () => trocarAba(i === 0 ? 'meus' : 'todos'));
+        b.addEventListener('keydown', (e) => {
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+            e.preventDefault();
+            const alvo = e.key === 'Home' ? 0 : e.key === 'End' ? 1 : 1 - i;
+            trocarAba(alvo === 0 ? 'meus' : 'todos', true);
+        });
+    });
+
+    // ---------- Filtro ----------
+
+    let esperaFiltro;
+    document.getElementById('filtro').addEventListener('input', (e) => {
+        clearTimeout(esperaFiltro);
+        esperaFiltro = setTimeout(() => {
+            estado.filtro = e.target.value.trim();
+            estado.visiveis = POR_PAGINA;
+            desenhar(true);
+        }, 200);
+    });
+
+    const semAcento = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+    // ---------- Buscar agora ----------
+
+    const btnBuscar = document.getElementById('btnBuscar');
+    btnBuscar.addEventListener('click', () => comBotao(btnBuscar, 'Iniciando busca…', async () => {
+        const caixa = document.getElementById('avisoBusca');
+        try {
+            await api('/scraper/rodar', { method: 'POST' });
+            mostrarAviso(caixa, 'sucesso', 'Busca iniciada.',
+                'O robô está lendo os 22 portais. Leva de 1 a 3 minutos; depois, atualize a lista.',
+                el('div', { class: 'acoes' }, el('button', { type: 'button', onclick: () => {
+                    estado.meus = estado.todos = null; caixa.textContent = ''; carregar();
+                } }, 'Atualizar lista')));
+        } catch (erro) {
+            mostrarAviso(caixa, 'erro', 'A busca não começou.', erro.message);
+        }
+    }));
+
+    // ---------- Lista ----------
+
+    function cartao(edital) {
+        const d = interpretarEdital(edital);
         const href = linkSeguro(edital.link);
-        const titulo = document.createElement(href ? 'a' : 'span');
-        titulo.className = 'titulo';
-        titulo.textContent = dados.titulo;
-        if (href) {
-            titulo.href = href;
-            titulo.target = '_blank';
-            titulo.rel = 'noopener noreferrer';
-        }
-        item.appendChild(titulo);
-
-        if (dados.palavra && dados.instituicao) {
-            const rodape = document.createElement('p');
-            rodape.className = 'rodape';
-            rodape.textContent = `Combinou com: ${dados.palavra}`;
-            item.appendChild(rodape);
-        }
-
-        return item;
+        const coletado = dataCurta(edital.data_coleta);
+        const meta = el('p', { class: 'linha-meta' },
+            d.instituicao && el('span', { class: 'instituicao' }, d.instituicao),
+            d.prazo && el('span', {
+                class: `prazo${d.prazo.urge ? ' urge' : ''}${d.prazo.rotulo === 'inscrições encerradas' ? ' encerrado' : ''}`,
+            }, d.prazo.rotulo));
+        const titulo = el('h2', { class: `titulo-edital${emCaixaAlta(d.titulo) ? ' versal' : ''}` },
+            href ? el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, d.titulo,
+                el('span', { class: 'so-leitor' }, ' (abre o site da instituição em nova aba)')) : d.titulo);
+        const rodape = [
+            d.palavra && d.instituicao ? `Combinou com “${d.palavra}”` : null,
+            coletado ? `coletado em ${coletado}` : null,
+        ].filter(Boolean).join(' · ');
+        return el('li', {}, meta.childNodes.length ? meta : null, titulo, rodape && el('p', { class: 'rodape' }, rodape));
     }
 
-    function mostrarEstado(titulo, texto) {
+    function estadoVazio(titulo, texto, ...acoes) {
+        return el('div', { class: 'estado' }, el('h2', {}, titulo), el('p', {}, texto),
+            acoes.length ? el('div', { class: 'acoes' }, ...acoes) : null);
+    }
+
+    function desenhar(anunciar = false) {
         const area = document.getElementById('area');
+        const todos = estado[estado.aba] || [];
+        const termo = semAcento(estado.filtro);
+        const lista = termo
+            ? todos.filter(e => semAcento(`${e.titulo} ${e.resumo || ''}`).includes(termo))
+            : todos;
+
+        document.getElementById('contaMeus').textContent = estado.meus ? estado.meus.length : '–';
+        document.getElementById('contaTodos').textContent = estado.todos ? estado.todos.length : '–';
+        const n = estado.meus?.length ?? 0;
+        // "palavras-chave" vira atalho: no celular a lista delas fica abaixo dos editais.
+        const resumo = document.getElementById('resumo');
+        const atalho = () => el('a', { href: '#tituloInteresses', onclick: (ev) => {
+            ev.preventDefault(); document.getElementById('novaPalavra').focus();
+        } }, 'palavras-chave');
+        resumo.textContent = '';
+        if (!editor.lista.length) resumo.append('Adicione uma ', atalho(), ' para ver os editais que combinam com você.');
+        else if (n) resumo.append(`${n} ${n === 1 ? 'edital combina' : 'editais combinam'} com suas `, atalho(), '.');
+        else resumo.append('Nenhum edital combina com suas ', atalho(), ' por enquanto.');
+
         area.textContent = '';
-        const caixa = document.createElement('div');
-        caixa.className = 'estado';
-        const forte = document.createElement('strong');
-        forte.textContent = titulo;
-        const p = document.createElement('p');
-        p.textContent = texto;
-        caixa.append(forte, p);
-        area.appendChild(caixa);
+        if (!lista.length) {
+            if (termo) {
+                area.appendChild(estadoVazio(`Nada com “${estado.filtro}”`,
+                    'Tente outra palavra, o nome da instituição em sigla (como UFPA) ou limpe o filtro.',
+                    el('button', { type: 'button', onclick: () => {
+                        const f = document.getElementById('filtro'); f.value = ''; estado.filtro = ''; desenhar(true); f.focus();
+                    } }, 'Limpar filtro')));
+            } else if (estado.aba === 'meus' && !editor.lista.length) {
+                area.appendChild(estadoVazio('Comece pelas palavras-chave',
+                    'Adicione as áreas ou cursos que você quer acompanhar, como “enfermagem” ou “direito”. Os editais que combinarem aparecem aqui.',
+                    el('button', { type: 'button', class: 'principal', onclick: () => document.getElementById('novaPalavra').focus() },
+                        'Adicionar palavra-chave')));
+            } else if (estado.aba === 'meus') {
+                area.appendChild(estadoVazio('Nenhum edital combinou ainda',
+                    'Os portais ainda não publicaram nada com essas palavras. Você recebe um e-mail assim que sair. Enquanto isso, veja todos os editais coletados.',
+                    el('button', { type: 'button', onclick: () => trocarAba('todos', true) }, 'Ver todos os editais')));
+            } else {
+                area.appendChild(estadoVazio('Nenhum edital coletado ainda',
+                    'O robô ainda não guardou editais. Use “Buscar editais agora” para fazer a primeira leitura dos portais.'));
+            }
+            if (anunciar) document.getElementById('anuncioLista').textContent = 'Nenhum edital encontrado.';
+            return;
+        }
+
+        const ul = el('ul', { class: 'lista-editais' }, lista.slice(0, estado.visiveis).map(cartao));
+        area.appendChild(ul);
+        if (lista.length > estado.visiveis) {
+            const restantes = lista.length - estado.visiveis;
+            area.appendChild(el('div', { class: 'mais' }, el('button', { type: 'button', onclick: () => {
+                const primeiroNovo = estado.visiveis;
+                estado.visiveis += POR_PAGINA;
+                desenhar();
+                document.querySelectorAll('.lista-editais li')[primeiroNovo]?.querySelector('a')?.focus();
+            } }, `Mostrar mais ${Math.min(POR_PAGINA, restantes)} de ${restantes}`)));
+        }
+        if (anunciar) document.getElementById('anuncioLista').textContent =
+            `${lista.length} ${lista.length === 1 ? 'edital encontrado' : 'editais encontrados'}.`;
     }
 
-    async function carregarEditais() {
+    async function carregar() {
         const area = document.getElementById('area');
-        area.innerHTML = '<div class="esqueleto"><div></div><div></div><div></div></div>';
-
         try {
-            const editais = await api(abaAtual === 'meus' ? '/me/editais' : '/editais');
-
-            if (abaAtual === 'meus') {
-                document.getElementById('resumoGeral').textContent = editais.length
-                    ? `${editais.length} edital${editais.length > 1 ? 'es' : ''} combinando com seus interesses.`
-                    : 'Nenhum edital combinando com seus interesses por enquanto.';
-            }
-
-            if (!editais.length) {
-                return abaAtual === 'meus'
-                    ? mostrarEstado('Nada por aqui ainda',
-                        'Nenhum edital bateu com suas palavras-chave. O robô verifica periodicamente — ou use "Buscar agora".')
-                    : mostrarEstado('Nenhum edital coletado',
-                        'O robô ainda não guardou nada. Use "Buscar agora" para forçar uma rodada.');
-            }
-
-            const lista = document.createElement('ul');
-            lista.className = 'editais';
-            editais.forEach(edital => lista.appendChild(montarCartao(edital)));
-
+            const pendentes = [];
+            if (!estado.meus) pendentes.push(api('/me/editais').then(r => { estado.meus = r; }));
+            if (!estado.todos) pendentes.push(api('/editais').then(r => { estado.todos = r; }));
+            await Promise.all(pendentes);
+            desenhar();
+        } catch (erro) {
             area.textContent = '';
-            area.appendChild(lista);
-        } catch (erro) {
-            mostrarEstado('Não deu para carregar', erro.message);
+            area.appendChild(estadoVazio('Não foi possível carregar os editais', erro.message,
+                el('button', { type: 'button', onclick: carregar }, 'Tentar de novo')));
         }
     }
 
-    async function iniciar() {
+    (async () => {
         try {
-            interesses = await api('/me/interesses');
+            editor.definir(await api('/me/interesses'));
         } catch (erro) {
-            toast(erro.message, 'erro');
+            estadoSalvo.className = 'estado-salvo erro';
+            estadoSalvo.textContent = `Não foi possível carregar suas palavras-chave. ${erro.message}`;
         }
-        desenharChips();
-        carregarEditais();
+        carregar();
+    })();
     }
-
-    iniciar();
 </script>
-
 </body>
 </html>

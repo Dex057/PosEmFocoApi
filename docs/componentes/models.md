@@ -35,7 +35,7 @@ errado → 422):
 | `EditalInput` | `titulo`, `link`, `resumo?`, `data_publicacao?` | `POST /editais` |
 
 Regras que ficam fora do schema, na própria rota:
-- senha com pelo menos 6 caracteres e e-mail único (`/cadastro`);
+- senha com pelo menos 8 caracteres e e-mail único (`/cadastro`);
 - interesses com espaços nas pontas são aparados e os vazios descartados (`/me/interesses`).
 
 Não há schemas de resposta: as rotas devolvem `dict`/listas diretamente.

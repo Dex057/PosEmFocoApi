@@ -73,6 +73,60 @@ Vale registrar no TCC, porque cada item é um achado sobre coleta automatizada:
    pela URL configurada (`b_start`) e usa o `next` só como sinal de que há mais páginas.
 7. **SIGAA da UEAP.** Entrou com uma linha (`_sigaa("UEAP", ...)`), mesmo layout das IFES.
 
+## Estabilidade em operação contínua (pergunta 4)
+
+Gerado por `python validar_coleta.py` em 22/11/2026: as 22 fontes rodaram em paralelo, cada uma
+em laço com pausa de 15 s, durante 3 minutos (177 s reais). Em cada rodada o script mede a
+conexão até o host (TCP e TLS, só IPv4, como os motores) e depois executa o motor de verdade.
+Não toca no banco nem envia e-mail. Para repetir: `python validar_coleta.py --segundos 180`.
+
+| Fonte | Motor | Sucesso | Itens | Estabilidade* | Tempo med. / máx. (s) | TCP / TLS (ms) |
+|---|---|---|---|---|---|---|
+| UFPA - Processos seletivos (SIGAA) | sigaa | 12/12 | 129 | 100% | 0,9 / 1,1 | 37 / 41 |
+| UFRA - Processos seletivos (SIGAA) | sigaa | 12/12 | 6 | 100% | 0,8 / 0,9 | 37 / 43 |
+| UFOPA - Processos seletivos (SIGAA) | sigaa | 12/12 | 30 | 100% | 0,7 / 0,8 | 52 / 55 |
+| UNIFESSPA - Processos seletivos (SIGAA) | sigaa | 12/12 | 16 | 100% | 0,8 / 0,9 | 45 / 52 |
+| IFPA - Processos seletivos (SIGAA) | sigaa | 12/12 | 2 | 100% | 0,5 / 0,6 | 36 / 40 |
+| UNIFAP - Processos seletivos (SIGAA) | sigaa | 11/11 | 25 | 100% | 1,3 / 1,4 | 43 / 92 |
+| UEAP - Processos seletivos (SIGAA) | sigaa | 11/11 | 0 | — | 1,6 / 1,8 | 97 / 200 |
+| UFPA - Editais | estático | 10/10 | 30 | 100% | 2,8 / 3,7 | 37 / 41 |
+| UFRA - Editais, programas e seleções | estático | 12/12 | 10 | 100% | 0,4 / 0,7 | 37 / 81 |
+| UNIFESSPA - Editais de pós-graduação | estático | 12/12 | 30 | 100% | 0,7 / 1,6 | 44 / 51 |
+| UEPA - Sistema de seleções (SGPS) | estático | 12/12 | 77 | 100% | 0,2 / 0,3 | 37 / 42 |
+| UEPA - Destaques e editais | estático | 12/12 | 6 | 100% | 0,3 / 0,5 | 35 / 41 |
+| UFAM - Editais | estático | 12/12 | 24 | 100% | 0,7 / 0,9 | 55 / 75 |
+| UFT - Editais | estático | 12/12 | 5 | 100% | 0,5 / 1,1 | 37 / 85 |
+| IFTO - Editais | estático | 12/12 | 14 | 100% | 0,2 / 0,2 | 37 / 79 |
+| UFOPA - Editais e processos seletivos | wordpress | 12/12 | 100 | 100% | 0,4 / 0,5 | 52 / 55 |
+| UNIFAP - Notícias de editais | wordpress | 12/12 | 100 | 100% | 0,7 / 1,0 | 43 / 48 |
+| UFRR - Notícias de editais | wordpress | 11/11 | 100 | 100% | 1,0 / 1,2 | 65 / 71 |
+| UEA - Notícias de editais | wordpress | 11/11 | 100 | 100% | 1,4 / 1,6 | 35 / 40 |
+| UERR - Notícias de editais | wordpress | 9/9 | 100 | 100% | 6,1 / 6,5 | 38 / 77 |
+| UFAC - Editais e notícias | plone | 9/9 | 100 | 100% | 5,1 / 10,7 | 62 / 127 |
+| IFAC - Editais e notícias | plone | 12/12 | 100 | 100% | 0,6 / 1,3 | 83 / 86 |
+
+\* Estabilidade = interseção ÷ união dos links entre todas as rodadas bem-sucedidas da fonte.
+100% quer dizer que toda rodada trouxe exatamente os mesmos editais.
+
+- **252 rodadas, 252 bem-sucedidas (100%)**; 22 de 22 fontes sem nenhuma falha de coleta.
+- Nenhuma fonte oscilou na quantidade de itens nem no conjunto de links entre as rodadas: a
+  coleta é determinística enquanto o portal não publica nada novo. Isso sustenta a deduplicação por
+  `link` como critério de "já visto" (ausência de duplicidade).
+- Tempo mediano por coleta: 0,7 s; percentil 95: 4,4 s. Os mais lentos são UERR (6,1 s,
+  servidor lento para gerar o JSON) e UFAC (mediana 5,1 s, pico 10,7 s); ainda assim bem dentro
+  do timeout de 20 s dos motores.
+- Conexão: TCP entre 35 e 97 ms e TLS entre 40 e 200 ms (o maior, UEAP). A única anomalia foi uma
+  sonda TCP da UFRR que estourou o tempo (10 s) numa rodada, enquanto a coleta da mesma rodada,
+  pelo `requests`, completou normalmente com 100 itens. É instabilidade pontual de rede, absorvida
+  pela coleta.
+- O SIGAA da UEAP respondeu nas 11 rodadas, sempre com 0 processos: vazio legítimo, não falha.
+- **Achado de qualidade de dados.** Ao gravar a coleta no banco, 10 títulos (≈ 1%) foram
+  recusados por passarem de 200 caracteres (`edital.titulo VARCHAR(200)`), entre eles editais de
+  pós reais: PPGCiamb (mestrado e doutorado, UFT), CIPE (mestrado profissional, UEPA) e PROFIAP
+  (UNIFESSPA). O edital era descartado em silêncio e o usuário não era avisado. A coluna passou a
+  `TEXT` (o maior título observado tem 264 caracteres). Mostra que a confiabilidade precisa ser
+  medida até o armazenamento, não só até a resposta HTTP.
+
 ## Palavra inteira x substring (pergunta 3)
 
 Sobre os 1054 títulos coletados, com 14 palavras-chave de amostra (escolhidas por mim como interesses

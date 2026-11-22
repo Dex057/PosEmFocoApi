@@ -2,86 +2,135 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Entrar - PósEmFoco</title>
-    <meta name="description" content="Monitor de editais de pós-graduação das universidades públicas do Norte.">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d7a6f'/%3E%3Ctext x='16' y='23' font-family='Segoe UI,sans-serif' font-size='19' font-weight='700' fill='white' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Entrar · PósEmFoco</title>
+    <meta name="description" content="Editais de pós-graduação das universidades públicas da Região Norte, com aviso por e-mail.">
+    <meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#15130f" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231c1a15'/%3E%3Ctext x='14' y='24' font-family='Georgia,serif' font-size='22' font-weight='700' fill='%23f4efe4' text-anchor='middle'%3EP%3C/text%3E%3Ccircle cx='25' cy='22' r='3' fill='%23e0633a'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&family=Literata:ital,opsz,wght@0,7..72,500..700;1,7..72,500&display=swap">
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="entrada">
+<body>
+<a class="pular" href="#conteudo">Pular para o formulário</a>
 
-<main class="painel-duplo">
+<div class="entrada-grade">
+    <header class="cabeca">
+        <p class="sobretitulo">Boletim de editais de pós-graduação · Região Norte</p>
+        <p class="nome-marca"><a href="login.html">PósEm<i>Foco</i></a></p>
+        <p class="data-linha"><span data-hoje></span><span>16 instituições públicas</span><span>22 portais lidos</span></p>
+    </header>
 
-    <section class="apresentacao">
-        <span class="logo"><span class="selo">P</span> PósEmFoco</span>
-        <h1>Os editais de pós-graduação <em>chegam até você</em>.</h1>
-        <p>Um robô acompanha as universidades públicas do Norte e avisa por e-mail quando sai algo do seu interesse.</p>
-        <ul>
-            <li><span>UFPA, UFRA, UFOPA, UNIFESSPA, IFPA, UEPA, UNIFAP, UFAM, UFT e IFTO</span></li>
-            <li><span>Você escolhe as palavras-chave; o resto é automático</span></li>
-            <li><span>Curso, vagas e prazo de inscrição num lugar só</span></li>
-        </ul>
-    </section>
+    <main id="conteudo" class="folha" tabindex="-1">
+        <h1>Entrar</h1>
+        <p class="lead">Veja os editais que combinam com você e ajuste suas <span class="sem-quebra">palavras-chave</span>.</p>
 
-    <section class="cartao cartao-entrada">
-        <h2>Entrar</h2>
-        <p class="subtitulo">Bem-vindo de volta.</p>
+        <div id="avisos"></div>
 
-        <form id="formLogin">
+        <form id="formLogin" novalidate>
             <div class="campo">
                 <label for="email">E-mail</label>
-                <input type="email" id="email" placeholder="seu@email.com" required autocomplete="email">
+                <input type="email" id="email" name="email" required autocomplete="username"
+                       inputmode="email" autocapitalize="none" spellcheck="false">
             </div>
 
             <div class="campo">
-                <label for="senha">Senha</label>
-                <input type="password" id="senha" placeholder="Sua senha" required autocomplete="current-password">
-                <span class="mostrar-senha" onclick="alternarSenha()">mostrar</span>
+                <div class="linha-rotulo">
+                    <label for="senha">Senha</label>
+                    <a href="esqueci-senha.html" id="linkEsqueci">Esqueci minha senha</a>
+                </div>
+                <div class="senha">
+                    <input type="password" id="senha" name="senha" required autocomplete="current-password"
+                           aria-describedby="senha-caps">
+                    <button type="button" class="alternar" aria-controls="senha" aria-label="Mostrar senha">Mostrar</button>
+                </div>
+                <p class="caps" id="senha-caps" hidden>Caps Lock está ativado.</p>
             </div>
 
-            <button type="submit" class="largo" id="btnEntrar">Entrar</button>
+            <button type="submit" class="principal largo" data-carregando="Entrando…">Entrar</button>
         </form>
 
-        <div class="rodape-form">
-            Ainda não tem conta? <a href="cadastro.html">Criar conta</a>
-        </div>
-    </section>
+        <p class="alternativa">Ainda não tem conta? <a href="cadastro.html">Criar conta</a></p>
+    </main>
 
-</main>
+    <aside class="boletim" aria-labelledby="tituloUltimos">
+        <h2 id="tituloUltimos">Saiu nos portais</h2>
+        <ol class="ultimos" id="ultimos">
+            <li><p class="nota">Carregando os editais mais recentes…</p></li>
+        </ol>
+    </aside>
+</div>
 
 <script src="app.js"></script>
 <script>
-    if (sessao) window.location.href = 'painel.html';
+    if (sessao) window.location.replace('painel.html');
 
-    function alternarSenha() {
-        const campo = document.getElementById('senha');
-        const link = document.querySelector('.mostrar-senha');
-        const visivel = campo.type === 'text';
-        campo.type = visivel ? 'password' : 'text';
-        link.textContent = visivel ? 'mostrar' : 'ocultar';
+    const avisos = document.getElementById('avisos');
+    const email = document.getElementById('email');
+    const senha = document.getElementById('senha');
+    prepararSenha(senha);
+
+    const parametros = new URLSearchParams(location.search);
+    if (parametros.has('sessao')) mostrarAviso(avisos, 'info', 'Sua sessão terminou.', 'Entre de novo para continuar de onde parou.');
+    if (parametros.has('saiu')) mostrarAviso(avisos, 'sucesso', 'Você saiu da sua conta.', null);
+    if (parametros.has('senha')) mostrarAviso(avisos, 'sucesso', 'Senha alterada.', 'Entre com a nova senha.');
+    if (parametros.has('conta')) mostrarAviso(avisos, 'sucesso', 'Conta criada.', 'Entre com o e-mail e a senha que você acabou de cadastrar.');
+    if ([...parametros.keys()].length) history.replaceState(null, '', location.pathname);
+
+    try { email.value = sessionStorage.getItem('emailDigitado') || ''; } catch {}
+    if (email.value) senha.focus();
+
+    // Leva o e-mail digitado para a tela de recuperação: a pessoa não digita de novo.
+    function lembrarEmail() {
+        try { sessionStorage.setItem('emailDigitado', email.value.trim()); } catch {}
     }
+    document.getElementById('linkEsqueci').addEventListener('click', lembrarEmail);
 
-    document.getElementById('formLogin').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const btn = document.getElementById('btnEntrar');
-
-        comBotao(btn, 'Entrando...', async () => {
-            const dados = await api('/login', {
-                method: 'POST',
-                body: JSON.stringify({
-                    email: document.getElementById('email').value,
-                    senha: document.getElementById('senha').value
-                })
-            });
-
-            localStorage.setItem('sessao', JSON.stringify(dados));
-            window.location.href = 'painel.html';
-        });
+    prepararFormulario(document.getElementById('formLogin'), {
+        resumo: avisos,
+        validacoes: [[email, regras.email], [senha, regras.senhaAtual]],
+        aoEnviar: async () => {
+            try {
+                const dados = await api('/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ email: email.value.trim(), senha: senha.value }),
+                });
+                localStorage.setItem('sessao', JSON.stringify(dados));
+                try { sessionStorage.removeItem('emailDigitado'); } catch {}
+                window.location.href = 'painel.html';
+            } catch (erro) {
+                if (erro.status !== 401) throw erro;
+                mostrarAviso(avisos, 'erro', 'E-mail ou senha incorretos.', null,
+                    el('p', {}, 'Confira os dois campos. Se não lembrar a senha, ',
+                        el('a', { href: 'esqueci-senha.html', onclick: lembrarEmail }, 'crie uma nova'), '.'));
+            }
+        },
     });
-</script>
 
+    // Coluna do boletim: os editais mais recentes, direto da API pública.
+    (async () => {
+        const lista = document.getElementById('ultimos');
+        try {
+            const editais = await api('/editais?limite=4');
+            lista.textContent = '';
+            if (!editais.length) {
+                lista.appendChild(el('li', {}, el('p', { class: 'nota' },
+                    'Ainda não há editais coletados. Assim que o robô passar pelos portais, eles aparecem aqui.')));
+                return;
+            }
+            editais.forEach(edital => {
+                const d = interpretarEdital(edital);
+                lista.appendChild(el('li', {},
+                    el('p', { class: 'instituicao' }, [d.instituicao, d.prazo?.rotulo].filter(Boolean).join(' · ') || 'Edital'),
+                    el('p', { class: `titulo-edital${emCaixaAlta(d.titulo) ? ' versal' : ''}` }, d.titulo)));
+            });
+        } catch {
+            lista.textContent = '';
+            lista.appendChild(el('li', {}, el('p', { class: 'nota' }, 'Não foi possível carregar os editais agora.')));
+        }
+    })();
+</script>
 </body>
 </html>

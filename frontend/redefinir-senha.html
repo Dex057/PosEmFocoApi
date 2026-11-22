@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nova senha · PósEmFoco</title>
+    <meta name="referrer" content="no-referrer">
+    <meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#15130f" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231c1a15'/%3E%3Ctext x='14' y='24' font-family='Georgia,serif' font-size='22' font-weight='700' fill='%23f4efe4' text-anchor='middle'%3EP%3C/text%3E%3Ccircle cx='25' cy='22' r='3' fill='%23e0633a'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&family=Literata:ital,opsz,wght@0,7..72,500..700;1,7..72,500&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<div class="entrada-grade">
+    <header class="cabeca">
+        <p class="sobretitulo">Boletim de editais de pós-graduação · Região Norte</p>
+        <p class="nome-marca"><a href="login.html">PósEm<i>Foco</i></a></p>
+        <p class="data-linha"><span data-hoje></span><span>Recuperação de acesso</span></p>
+    </header>
+
+    <main id="conteudo" class="folha" tabindex="-1" aria-busy="true">
+        <p id="etapaConferindo" class="lead" role="status">Conferindo o link…</p>
+
+        <section id="etapaForm" hidden>
+            <h1>Escolha a nova senha</h1>
+            <p class="lead">Depois de salvar, você entra com ela em todos os aparelhos.</p>
+
+            <div id="avisos"></div>
+
+            <form id="formRedefinir" novalidate>
+                <!-- Campo de usuário oculto: ajuda o gerenciador de senhas a salvar a senha na conta certa. -->
+                <input type="email" autocomplete="username" hidden>
+                <div class="campo">
+                    <label for="senha">Nova senha</label>
+                    <div class="senha">
+                        <input type="password" id="senha" name="senha" required autocomplete="new-password"
+                               aria-describedby="senha-regra senha-caps">
+                        <button type="button" class="alternar" aria-controls="senha" aria-label="Mostrar senha">Mostrar</button>
+                    </div>
+                    <p class="regra-senha" id="senha-regra"></p>
+                    <p class="caps" id="senha-caps" hidden>Caps Lock está ativado.</p>
+                </div>
+                <button type="submit" class="principal largo" data-carregando="Salvando…">Salvar nova senha</button>
+            </form>
+        </section>
+
+        <section id="etapaInvalido" class="desfecho" hidden tabindex="-1" aria-labelledby="tituloInvalido">
+            <span class="selo-desfecho erro" aria-hidden="true">!</span>
+            <h1 id="tituloInvalido">Este link não vale mais</h1>
+            <p>Links de recuperação valem por 30 minutos e funcionam uma única vez. Se você pediu mais de um,
+               só o mais recente funciona.</p>
+            <div class="acoes"><a class="botao principal largo" href="esqueci-senha.html">Pedir um novo link</a></div>
+            <p class="alternativa"><a href="login.html">Voltar para Entrar</a></p>
+        </section>
+
+        <section id="etapaPronto" class="desfecho" hidden tabindex="-1" aria-labelledby="tituloPronto">
+            <span class="selo-desfecho" aria-hidden="true">✓</span>
+            <h1 id="tituloPronto">Senha alterada</h1>
+            <p>Por segurança, saímos da sua conta em todos os aparelhos. Entre de novo com a nova senha.</p>
+            <div class="acoes"><a class="botao principal largo" href="login.html">Entrar com a nova senha</a></div>
+        </section>
+    </main>
+
+    <aside class="boletim" aria-labelledby="tituloDicas">
+        <h2 id="tituloDicas">Uma senha boa</h2>
+        <p class="nota">Tamanho conta mais do que símbolo. Três ou quatro palavras que só você junta,
+            como “açaí janela rio azul”, são fáceis de lembrar e difíceis de adivinhar.</p>
+        <p class="nota">Evite repetir a senha de outro site.</p>
+    </aside>
+</div>
+
+<script src="app.js"></script>
+<script>
+    // O token vem no fragmento (#token=...): o navegador não o envia ao servidor. Guardamos em
+    // memória e limpamos a barra de endereço, para ele não ficar no histórico nem num print.
+    const token = new URLSearchParams(location.hash.slice(1)).get('token') || '';
+    history.replaceState(null, '', location.pathname);
+
+    const main = document.getElementById('conteudo');
+    const senha = document.getElementById('senha');
+
+    function mostrar(id) {
+        ['etapaConferindo', 'etapaForm', 'etapaInvalido', 'etapaPronto'].forEach(e => {
+            document.getElementById(e).hidden = e !== id;
+        });
+        main.removeAttribute('aria-busy');
+        const alvo = document.getElementById(id);
+        if (id === 'etapaForm') senha.focus(); else alvo.focus();
+    }
+
+    prepararSenha(senha);
+
+    (async () => {
+        if (!token) return mostrar('etapaInvalido');
+        try {
+            const { valido } = await api('/senha/validar', { method: 'POST', body: JSON.stringify({ token }) });
+            mostrar(valido ? 'etapaForm' : 'etapaInvalido');
+        } catch (erro) {
+            mostrar('etapaForm');
+            mostrarAviso(document.getElementById('avisos'), 'erro', null, erro.message);
+        }
+    })();
+
+    prepararFormulario(document.getElementById('formRedefinir'), {
+        resumo: document.getElementById('avisos'),
+        validacoes: [[senha, regras.senhaNova]],
+        aoEnviar: async () => {
+            try {
+                await api('/senha/redefinir', { method: 'POST', body: JSON.stringify({ token, senha: senha.value }) });
+            } catch (erro) {
+                if (erro.status === 400 && /link/i.test(erro.message)) return mostrar('etapaInvalido');
+                throw erro;
+            }
+            localStorage.removeItem('sessao');
+            mostrar('etapaPronto');
+        },
+    });
+</script>
+</body>
+</html>

@@ -2,101 +2,143 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Criar conta - PósEmFoco</title>
-    <meta name="description" content="Cadastre suas palavras-chave e receba os editais de pós-graduação por e-mail.">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230d7a6f'/%3E%3Ctext x='16' y='23' font-family='Segoe UI,sans-serif' font-size='19' font-weight='700' fill='white' text-anchor='middle'%3EP%3C/text%3E%3C/svg%3E">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Criar conta · PósEmFoco</title>
+    <meta name="description" content="Escolha palavras-chave e receba por e-mail os editais de pós-graduação que combinam com você.">
+    <meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#15130f" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231c1a15'/%3E%3Ctext x='14' y='24' font-family='Georgia,serif' font-size='22' font-weight='700' fill='%23f4efe4' text-anchor='middle'%3EP%3C/text%3E%3Ccircle cx='25' cy='22' r='3' fill='%23e0633a'/%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&family=Literata:ital,opsz,wght@0,7..72,500..700;1,7..72,500&display=swap">
     <link rel="stylesheet" href="style.css">
 </head>
-<body class="entrada">
+<body>
+<a class="pular" href="#conteudo">Pular para o formulário</a>
 
-<main class="painel-duplo">
+<div class="entrada-grade">
+    <header class="cabeca">
+        <p class="sobretitulo">Boletim de editais de pós-graduação · Região Norte</p>
+        <p class="nome-marca"><a href="login.html">PósEm<i>Foco</i></a></p>
+        <p class="data-linha"><span data-hoje></span><span>16 instituições públicas</span><span>22 portais lidos</span></p>
+    </header>
 
-    <section class="apresentacao">
-        <span class="logo"><span class="selo">P</span> PósEmFoco</span>
-        <h1>Diga o que te interessa. <em>A gente procura.</em></h1>
-        <p>Cadastre palavras-chave como "enfermagem", "direito" ou "ensino de matemática" e receba um e-mail assim que um edital novo combinar.</p>
-        <ul>
-            <li><span>Dez instituições públicas do Norte monitoradas</span></li>
-            <li><span>Verificação automática, sem precisar entrar no sistema</span></li>
-            <li><span>Dá para mudar as palavras-chave quando quiser</span></li>
-        </ul>
-    </section>
+    <main id="conteudo" class="folha" tabindex="-1">
+        <h1>Criar conta</h1>
+        <p class="lead">Leva um minuto. Você pode mudar tudo depois.</p>
 
-    <section class="cartao cartao-entrada">
-        <h2>Criar conta</h2>
-        <p class="subtitulo">Leva menos de um minuto.</p>
+        <div id="avisos"></div>
 
-        <form id="formCadastro">
+        <form id="formCadastro" novalidate>
             <div class="campo">
-                <label for="nome">Nome completo</label>
-                <input type="text" id="nome" placeholder="Seu nome" required autocomplete="name">
+                <label for="nome">Nome</label>
+                <input type="text" id="nome" name="nome" required autocomplete="name" maxlength="100">
             </div>
 
             <div class="campo">
                 <label for="email">E-mail</label>
-                <input type="email" id="email" placeholder="seu@email.com" required autocomplete="email">
-            </div>
-
-            <div class="campo">
-                <label for="nivel_graduacao">Nível de interesse</label>
-                <select id="nivel_graduacao" required>
-                    <option value="">Selecione...</option>
-                    <option value="graduacao">Graduação</option>
-                    <option value="especializacao">Especialização</option>
-                    <option value="mestrado">Mestrado</option>
-                    <option value="doutorado">Doutorado</option>
-                </select>
+                <span class="dica" id="email-dica">É para ele que enviamos os avisos de edital.</span>
+                <input type="email" id="email" name="email" required autocomplete="email" maxlength="100"
+                       inputmode="email" autocapitalize="none" spellcheck="false" aria-describedby="email-dica">
             </div>
 
             <div class="campo">
                 <label for="senha">Senha</label>
-                <input type="password" id="senha" placeholder="Mínimo de 6 caracteres" required minlength="6" autocomplete="new-password">
+                <div class="senha">
+                    <input type="password" id="senha" name="senha" required autocomplete="new-password"
+                           aria-describedby="senha-regra senha-caps">
+                    <button type="button" class="alternar" aria-controls="senha" aria-label="Mostrar senha">Mostrar</button>
+                </div>
+                <p class="regra-senha" id="senha-regra"></p>
+                <p class="caps" id="senha-caps" hidden>Caps Lock está ativado.</p>
             </div>
 
-            <div class="campo">
-                <label for="interesses">Palavras-chave de interesse</label>
-                <input type="text" id="interesses" placeholder="Ex: enfermagem, direito, computação">
-                <p class="dica">Separe por vírgula. Dá para mudar depois no painel.</p>
+            <fieldset id="nivel" aria-describedby="nivel-dica">
+                <legend>Que curso você procura?</legend>
+                <span class="dica" id="nivel-dica">Escolha o principal. Os avisos chegam para qualquer nível que combine com suas palavras-chave.</span>
+                <div class="opcoes">
+                    <label><input type="radio" name="nivel" value="especializacao"> Especialização</label>
+                    <label><input type="radio" name="nivel" value="mestrado"> Mestrado</label>
+                    <label><input type="radio" name="nivel" value="doutorado"> Doutorado</label>
+                </div>
+            </fieldset>
+
+            <div class="campo editor-interesses" id="editorInteresses">
+                <label for="novaPalavra">Palavras-chave <span class="opcional">(opcional)</span></label>
+                <span class="dica" id="palavra-dica">Uma área ou curso por vez, como “enfermagem” ou “ensino de matemática”. Tecle Enter para adicionar.</span>
+                <div class="adicionar">
+                    <input type="text" id="novaPalavra" maxlength="100" autocomplete="off" aria-describedby="palavra-dica">
+                    <button type="button">Adicionar</button>
+                </div>
+                <ul class="etiquetas" aria-label="Palavras-chave escolhidas"></ul>
+                <div class="sugestoes">
+                    <p id="sugestoes-titulo">Ou escolha uma área:</p>
+                    <ul aria-labelledby="sugestoes-titulo"></ul>
+                </div>
+                <p class="so-leitor anuncio" aria-live="polite"></p>
             </div>
 
-            <button type="submit" class="largo" id="btnCadastrar">Criar conta</button>
+            <button type="submit" class="principal largo" data-carregando="Criando conta…">Criar conta</button>
         </form>
 
-        <div class="rodape-form">
-            Já tem conta? <a href="login.html">Entrar</a>
-        </div>
-    </section>
+        <p class="alternativa">Já tem conta? <a href="login.html">Entrar</a></p>
+    </main>
 
-</main>
+    <aside class="boletim" aria-labelledby="tituloComo">
+        <h2 id="tituloComo">Como funciona</h2>
+        <ol class="passos">
+            <li><strong>Você escolhe as palavras-chave</strong><p>As áreas e cursos que quer acompanhar.</p></li>
+            <li><strong>O robô lê os portais</strong><p>SIGAA, páginas de editais e sites das 16 instituições, várias vezes ao dia.</p></li>
+            <li><strong>Você recebe o aviso</strong><p>Um e-mail com o título, a instituição e o link do edital, assim que ele sai.</p></li>
+        </ol>
+    </aside>
+</div>
 
 <script src="app.js"></script>
 <script>
-    document.getElementById('formCadastro').addEventListener('submit', (e) => {
-        e.preventDefault();
-        const btn = document.getElementById('btnCadastrar');
+    if (sessao) window.location.replace('painel.html');
 
-        comBotao(btn, 'Criando...', async () => {
+    const nome = document.getElementById('nome');
+    const email = document.getElementById('email');
+    const senha = document.getElementById('senha');
+    const nivel = document.getElementById('nivel');
+    prepararSenha(senha);
+
+    const editor = criarEditorInteresses(document.getElementById('editorInteresses'));
+
+    prepararFormulario(document.getElementById('formCadastro'), {
+        resumo: document.getElementById('avisos'),
+        validacoes: [
+            [nome, regras.nome],
+            [email, regras.email],
+            [senha, regras.senhaNova],
+            [nivel, (_, fs) => fs.querySelector('input:checked') ? null : 'Escolha o tipo de curso que você procura.'],
+        ],
+        aoEnviar: async () => {
+            if (editor.pendente().trim()) editor.enviarCampo(); // digitou e não teclou Enter
             await api('/cadastro', {
                 method: 'POST',
                 body: JSON.stringify({
-                    nome: document.getElementById('nome').value,
-                    email: document.getElementById('email').value,
-                    senha: document.getElementById('senha').value,
-                    nivel_graduacao: document.getElementById('nivel_graduacao').value,
-                    interesses: document.getElementById('interesses').value
-                        .split(',').map(s => s.trim()).filter(Boolean)
-                })
+                    nome: nome.value.trim(),
+                    email: email.value.trim(),
+                    senha: senha.value,
+                    nivel_graduacao: nivel.querySelector('input:checked').value,
+                    interesses: editor.lista,
+                }),
             });
-
-            toast('Conta criada! Faça login para continuar.');
-            setTimeout(() => { window.location.href = 'login.html'; }, 1200);
-        });
+            // Já entra direto: pedir login logo após criar a conta é um passo a mais sem ganho.
+            try {
+                const dados = await api('/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ email: email.value.trim(), senha: senha.value }),
+                });
+                localStorage.setItem('sessao', JSON.stringify(dados));
+                window.location.href = 'painel.html?bemvindo=1';
+            } catch {
+                window.location.href = 'login.html?conta=criada';
+            }
+        },
     });
 </script>
-
 </body>
 </html>

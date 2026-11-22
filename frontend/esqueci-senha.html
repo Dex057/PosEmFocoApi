@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Criar nova senha · PósEmFoco</title>
+    <meta name="theme-color" content="#f4efe4" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#15130f" media="(prefers-color-scheme: dark)">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231c1a15'/%3E%3Ctext x='14' y='24' font-family='Georgia,serif' font-size='22' font-weight='700' fill='%23f4efe4' text-anchor='middle'%3EP%3C/text%3E%3Ccircle cx='25' cy='22' r='3' fill='%23e0633a'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,700;1,400&family=Literata:ital,opsz,wght@0,7..72,500..700;1,7..72,500&display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o formulário</a>
+
+<div class="entrada-grade">
+    <header class="cabeca">
+        <p class="sobretitulo">Boletim de editais de pós-graduação · Região Norte</p>
+        <p class="nome-marca"><a href="login.html">PósEm<i>Foco</i></a></p>
+        <p class="data-linha"><span data-hoje></span><span>Recuperação de acesso</span></p>
+    </header>
+
+    <main id="conteudo" class="folha" tabindex="-1">
+        <section id="etapaPedido">
+            <h1>Criar uma nova senha</h1>
+            <p class="lead">Informe o e-mail da sua conta. Enviamos um link para você escolher a nova senha.</p>
+
+            <div id="avisos"></div>
+
+            <form id="formEsqueci" novalidate>
+                <div class="campo">
+                    <label for="email">E-mail da conta</label>
+                    <input type="email" id="email" name="email" required autocomplete="username"
+                           inputmode="email" autocapitalize="none" spellcheck="false">
+                </div>
+                <button type="submit" class="principal largo" data-carregando="Enviando…">Enviar link</button>
+            </form>
+
+            <p class="alternativa">Lembrou a senha? <a href="login.html">Entrar</a></p>
+        </section>
+
+        <section id="etapaEnviado" class="desfecho" hidden tabindex="-1" aria-labelledby="tituloEnviado">
+            <span class="selo-desfecho" aria-hidden="true">✓</span>
+            <h1 id="tituloEnviado">Confira seu e-mail</h1>
+            <p>Se existir uma conta com <strong id="emailEnviado"></strong>, o link chega em alguns minutos.
+               Ele vale por <strong>30 minutos</strong> e funciona uma única vez.</p>
+            <p>Não chegou? Veja a caixa de spam ou de promoções, e confira se o e-mail está certo.</p>
+            <div id="avisosReenvio"></div>
+            <div class="acoes">
+                <button type="button" id="btnReenviar" class="largo">Enviar de novo</button>
+            </div>
+            <p class="alternativa"><a href="#" id="linkOutroEmail">Usar outro e-mail</a> · <a href="login.html">Voltar para Entrar</a></p>
+        </section>
+    </main>
+
+    <aside class="boletim" aria-labelledby="tituloSeguranca">
+        <h2 id="tituloSeguranca">Sobre a sua segurança</h2>
+        <p class="nota">O link só chega ao e-mail cadastrado e vale por pouco tempo. Quando você cria a nova senha,
+            saímos da sua conta em todos os aparelhos.</p>
+        <p class="nota">Ninguém do PósEmFoco pede sua senha por e-mail ou mensagem.</p>
+    </aside>
+</div>
+
+<script src="app.js"></script>
+<script>
+    const email = document.getElementById('email');
+    const pedido = document.getElementById('etapaPedido');
+    const enviado = document.getElementById('etapaEnviado');
+    const btnReenviar = document.getElementById('btnReenviar');
+    const ESPERA = 60;
+    let relogio;
+
+    try { email.value = sessionStorage.getItem('emailDigitado') || ''; } catch {}
+
+    async function pedir() {
+        return api('/senha/esqueci', { method: 'POST', body: JSON.stringify({ email: email.value.trim() }) });
+    }
+
+    // O servidor aceita um pedido por minuto; o botão mostra quanto falta em vez de falhar em silêncio.
+    function contarEspera() {
+        let resta = ESPERA;
+        clearInterval(relogio);
+        btnReenviar.setAttribute('aria-disabled', 'true');
+        const pintar = () => { btnReenviar.textContent = `Enviar de novo em ${resta} s`; };
+        pintar();
+        relogio = setInterval(() => {
+            resta -= 1;
+            if (resta > 0) return pintar();
+            clearInterval(relogio);
+            btnReenviar.removeAttribute('aria-disabled');
+            btnReenviar.textContent = 'Enviar de novo';
+        }, 1000);
+    }
+
+    prepararFormulario(document.getElementById('formEsqueci'), {
+        resumo: document.getElementById('avisos'),
+        validacoes: [[email, regras.email]],
+        aoEnviar: async () => {
+            await pedir();
+            document.getElementById('emailEnviado').textContent = email.value.trim();
+            pedido.hidden = true;
+            enviado.hidden = false;
+            enviado.focus();
+            contarEspera();
+        },
+    });
+
+    btnReenviar.addEventListener('click', async () => {
+        if (btnReenviar.getAttribute('aria-disabled') === 'true') return;
+        const caixa = document.getElementById('avisosReenvio');
+        try {
+            await pedir();
+            mostrarAviso(caixa, 'sucesso', 'Pedido enviado de novo.', 'Use o link do e-mail mais recente: os anteriores deixam de valer.');
+            contarEspera();
+        } catch (erro) {
+            mostrarAviso(caixa, 'erro', null, erro.message);
+        }
+    });
+
+    document.getElementById('linkOutroEmail').addEventListener('click', (e) => {
+        e.preventDefault();
+        clearInterval(relogio);
+        enviado.hidden = true;
+        pedido.hidden = false;
+        email.select();
+        email.focus();
+    });
+</script>
+</body>
+</html>

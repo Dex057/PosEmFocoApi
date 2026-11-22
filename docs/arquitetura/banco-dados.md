@@ -166,7 +166,7 @@ Armazena os editais encontrados pelo scraper.
 ```sql
 CREATE TABLE edital (
     id SERIAL PRIMARY KEY,
-    titulo VARCHAR(255) NOT NULL,
+    titulo TEXT NOT NULL,
     link TEXT NOT NULL,
     resumo TEXT,
     data_publicacao TIMESTAMP,

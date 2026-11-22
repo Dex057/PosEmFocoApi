@@ -84,9 +84,9 @@ Perfeito! Sistema está rodando.
 - Exemplo: `joao@gmail.com`
 
 ### Senha
-- Crie uma senha **forte**
-- Mínimo 6 caracteres
-- Recomendação: `Aluno@2026Ufpa`
+- Mínimo 8 caracteres. Tamanho vale mais que símbolo: três ou quatro palavras
+  que só você junta (ex.: `açaí janela rio azul`) são fáceis de lembrar e difíceis de adivinhar
+- Esqueceu? Em **Entrar**, use *Esqueci minha senha*: chega um link por e-mail, válido por 30 minutos
 
 ### Nível de Educação
 - Selecione o dropdown

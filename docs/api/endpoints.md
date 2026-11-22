@@ -67,7 +67,7 @@ curl -X POST http://localhost:8000/cadastro \
 |-------|------|-------------|-----------|
 | `nome` | string | Sim | 3-100 caracteres |
 | `email` | email | Sim | Formato válido, único |
-| `senha` | string | Sim | Min 6 caracteres |
+| `senha` | string | Sim | Mín. 8 caracteres (máx. 72 bytes, limite do bcrypt) |
 | `nivel_graduacao` | string | Sim | Mestrado, Doutorado, etc |
 | `interesses` | array[string] | Não | 0-10 interesses |
 
@@ -188,6 +188,18 @@ async function fazer_login() {
         console.error(`Erro: ${erro.detail}`);
     }
 }
+```
+
+---
+
+### POST /senha/esqueci · POST /senha/validar · POST /senha/redefinir
+
+Recuperação de senha por link de uso único (30 minutos). Detalhes do fluxo e das garantias de
+segurança em [autenticacao.md](autenticacao.md).
+
+```bash
+curl -X POST localhost:8000/senha/esqueci  -H "Content-Type: application/json" -d '{"email":"ana@exemplo.com"}'
+curl -X POST localhost:8000/senha/redefinir -H "Content-Type: application/json" -d '{"token":"<do e-mail>","senha":"nova senha longa"}'
 ```
 
 ---

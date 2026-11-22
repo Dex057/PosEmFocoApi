@@ -46,7 +46,9 @@ Por isso o `worker.py` roda como um container/processo próprio (`docker-compose
 
 ## 🚀 Funcionalidades
 
-- **Cadastro e Autenticação:** Sistema de registro e login com senhas criptografadas usando bcrypt
+- **Cadastro e Autenticação:** Sistema de registro e login com senhas criptografadas usando bcrypt (mínimo de 8 caracteres)
+- **Recuperação de senha:** link de uso único por e-mail, válido por 30 minutos; o banco guarda só o hash do token e a troca encerra as sessões abertas
+- **Interface acessível:** WCAG 2.2 AA conferida com axe-core nos dois temas (claro/escuro), zoom de 200% e tela de 320 px; erros por campo com resumo focável, navegação completa por teclado e alvos de toque de 44 px
 - **Gerenciamento de Interesses:** Usuários podem adicionar múltiplas palavras-chave para monitoramento
 - **Coleta Multi-Universidade:** Cada universidade é uma "fonte" configurável (URL + seletores), sem precisar duplicar código para adicionar uma nova
 - **Quatro motores de coleta:** SIGAA, HTML estático (`requests` + `BeautifulSoup`), WordPress (API REST nativa `/wp-json`) e Plone (API REST `@search`, comum em portais gov.br) — os dois últimos leem JSON, sem seletor CSS. A fonte escolhe qual usar. Não há navegador headless: nenhuma fonte precisa
@@ -170,8 +172,11 @@ PosEmFoco/
 ├── frontend/
 │   ├── login.html              # Interface de login
 │   ├── cadastro.html           # Interface de cadastro
+│   ├── esqueci-senha.html      # Pedido do link de recuperação
+│   ├── redefinir-senha.html    # Nova senha a partir do link do e-mail
 │   ├── painel.html             # Editais do usuário logado (pós-login)
-│   └── style.css               # Estilos compartilhados
+│   ├── app.js                  # Helpers: API, formulários acessíveis, editor de palavras-chave
+│   └── style.css               # Estilos compartilhados (tokens de cor e tipografia)
 ├── criar_tabelas.py            # Script para inicializar o banco
 ├── reset_banco.py              # Script para limpar dados (apenas dev)
 ├── server.py                   # Servidor FastAPI (API HTTP)
@@ -285,7 +290,14 @@ EMAIL_PASSWORD=sua_senha_de_aplicativo
 
 # A cada quantos minutos o worker roda o scraper (padrão: 60)
 INTERVALO_SCRAPER_MINUTOS=60
+
+# Endereço público do site, usado no link do e-mail de recuperação de senha.
+# Obrigatório em produção: o link nunca sai do cabeçalho Host da requisição.
+APP_URL=http://localhost:8000
 ```
+
+Sem `EMAIL_ADDRESS`/`EMAIL_PASSWORD` (ambiente local), o link de recuperação de senha sai no
+log da API (`[DEV] Link de recuperação ...`), para dar para testar o fluxo sem SMTP.
 
 Depois de configurar o e-mail, valide as credenciais antes de subir tudo:
 ```bash
@@ -426,6 +438,19 @@ Realiza login e devolve o token de sessão usado nos endpoints `/me/*`
   "detail": "Email ou senha incorretos"
 }
 ```
+
+#### `POST /senha/esqueci`
+Corpo `{"email": "..."}`. Responde sempre a mesma mensagem, exista ou não a conta (não revela
+quem está cadastrado). Se a conta existe, manda por e-mail um link
+`/frontend/redefinir-senha.html#token=...` válido por 30 minutos. Um pedido por minuto por conta;
+um pedido novo invalida os links anteriores.
+
+#### `POST /senha/validar`
+Corpo `{"token": "..."}` → `{"valido": true|false}`. A tela usa para avisar de cara que o link venceu.
+
+#### `POST /senha/redefinir`
+Corpo `{"token": "...", "senha": "..."}`. Troca a senha, queima o token e encerra todas as sessões
+do usuário, numa transação. Link vencido, usado ou inventado → `400`.
 
 ### Editais
 
@@ -597,6 +622,11 @@ uvicorn server:app --host 0.0.0.0 --port 8000 --workers 4
 ```
 
 ### Testar Funcionalidades
+
+```bash
+# Estabilidade da coleta: todas as fontes em paralelo, em laço, por 3 minutos (sem banco/e-mail)
+python validar_coleta.py --segundos 180 --pausa 15 --json coleta.json
+```
 
 ```bash
 # Verificar documentação da API (Swagger UI)
@@ -781,13 +811,27 @@ CREATE TABLE interesse (
 ```sql
 CREATE TABLE edital (
     id SERIAL PRIMARY KEY,
-    titulo VARCHAR(200) NOT NULL,
+    titulo TEXT NOT NULL,  -- era VARCHAR(200): ~1% dos títulos reais passam disso
     link TEXT UNIQUE NOT NULL,
     resumo TEXT,
     data_publicacao VARCHAR(50),
     data_coleta TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 ```
+
+### Tabela: recuperacao_senha
+```sql
+CREATE TABLE recuperacao_senha (
+    token_hash CHAR(64) PRIMARY KEY,           -- SHA-256 do token; o token em si só vai no e-mail
+    usuario_id INTEGER NOT NULL REFERENCES usuario(id) ON DELETE CASCADE,
+    criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    expira_em TIMESTAMP NOT NULL,              -- criado_em + 30 min
+    usado_em TIMESTAMP                         -- preenchido no uso: o link vale uma vez
+);
+```
+
+Para um banco que já existe, `python criar_tabelas.py` cria a tabela nova e alarga `edital.titulo`
+(o `init.sql` é idempotente).
 
 `link` é `UNIQUE` no banco — a deduplicação do scraper usa `INSERT ... ON CONFLICT (link) DO NOTHING`, então não há race condition entre checar e inserir.
 

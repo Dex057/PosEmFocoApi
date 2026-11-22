@@ -6,7 +6,7 @@ O PósEmFoco usa **sessão por token opaco** guardado no Postgres. Não há JWT.
 
 ```
 1. POST /cadastro  {nome, email, senha, nivel_graduacao, interesses[]}
-   └─ senha < 6 caracteres → 400; e-mail repetido → 400
+   └─ senha < 8 caracteres → 400; e-mail repetido (sem diferenciar maiúsculas) → 400
    └─ senha vira hash bcrypt (passlib) antes de ir para a tabela usuario
 
 2. POST /login  {email, senha}
@@ -23,6 +23,19 @@ O PósEmFoco usa **sessão por token opaco** guardado no Postgres. Não há JWT.
    └─ apaga o token da tabela sessao
 ```
 
+5. Esqueci a senha
+   POST /senha/esqueci {email}
+   └─ resposta sempre igual (não revela se a conta existe)
+   └─ conta existe e não pediu no último minuto → token = secrets.token_urlsafe(32)
+   └─ grava sha256(token) em recuperacao_senha, com expira_em = agora + 30 min
+      (pedidos anteriores ainda não usados são apagados: só o último link vale)
+   └─ e-mail com APP_URL/frontend/redefinir-senha.html#token=<token>
+      (o token vai no fragmento #: o navegador não o envia ao servidor nem no Referer)
+
+   POST /senha/validar {token}          → {valido}
+   POST /senha/redefinir {token, senha} → numa transação (SELECT ... FOR UPDATE):
+   └─ troca o hash da senha, marca usado_em e apaga todas as sessões do usuário
+
 Por a sessão ficar no banco, e não na memória do processo, ela sobrevive a restart e vale
 para qualquer instância da API atrás do mesmo Postgres.
 
@@ -32,6 +45,7 @@ para qualquer instância da API atrás do mesmo Postgres.
 |---|---|
 | `GET /`, `GET /health` | pública |
 | `POST /cadastro`, `POST /login`, `POST /logout` | pública |
+| `POST /senha/esqueci`, `POST /senha/validar`, `POST /senha/redefinir` | pública (o token é a credencial) |
 | `GET /editais`, `POST /editais` | pública |
 | `GET /me/editais` | token |
 | `GET /me/interesses`, `PUT /me/interesses` | token |

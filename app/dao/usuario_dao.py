@@ -29,7 +29,8 @@ class UsuarioDAO:
         conn = get_connection()
         try:
             cursor = conn.cursor()
-            sql = "SELECT * FROM usuario WHERE email = %s"
+            # lower(): "Ana@x.br" e "ana@x.br" são a mesma conta (login e recuperação de senha).
+            sql = "SELECT * FROM usuario WHERE lower(email) = lower(%s)"
             cursor.execute(sql, (email,))
             usuario = cursor.fetchone()
             cursor.close()
