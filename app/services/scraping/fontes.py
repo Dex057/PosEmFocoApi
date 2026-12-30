@@ -57,7 +57,7 @@ FONTES: list[FonteEdital] = [
     _sigaa("UNIFESSPA", "sigaa.unifesspa.edu.br"),
     _sigaa("IFPA", "sigaa.ifpa.edu.br"),
     _sigaa("UNIFAP", "sigaa.unifap.br"),
-    _sigaa("UEAP", "sigaa.ueap.edu.br"),  # hoje sem stricto aberto: lista vazia é legítima
+    _sigaa("UEAP", "sigaa.ueap.edu.br"),  # hoje sem processo aberto (nenhum nível): lista vazia é legítima
     # --- Portais institucionais (editais que não passam pelo SIGAA) ---
     # --- Pará ---
     FonteEdital(

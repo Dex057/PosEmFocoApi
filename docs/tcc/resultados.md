@@ -30,8 +30,8 @@ Para repetir: `python avaliar.py`.
 | UFAC - Editais e notícias | plone | 100 | 1,6 | ok |
 | IFAC - Editais e notícias | plone | 100 | 1,1 | ok |
 
-\* O SIGAA da UEAP respondeu normalmente com a página de processos stricto sensu, sem nenhum
-aberto no momento. Como o motor agora levanta erro quando a conexão falha, "vazia" aqui é
+\* O SIGAA da UEAP respondeu normalmente às consultas de processos seletivos (stricto sensu,
+especialização e lato sensu), sem nenhum aberto no momento. Como o motor agora levanta erro quando a conexão falha, "vazia" aqui é
 resposta real do portal, não falha escondida (ver item 1 abaixo).
 
 - 22 fontes de 16 instituições: 21 com itens, 1 vazia legítima, nenhuma falha.
